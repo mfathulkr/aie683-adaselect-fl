@@ -1,0 +1,58 @@
+{
+  "split_seed": 20261029,
+  "source": "http://fashion-mnist.s3-website.eu-central-1.amazonaws.com/",
+  "md5": {
+    "train-images-idx3-ubyte.gz": "8d4fb7e6c68d591d4c3dfef9ec88bf0d",
+    "train-labels-idx1-ubyte.gz": "25c81989df183df01b3e8a0aad5dffbe",
+    "t10k-images-idx3-ubyte.gz": "bef4ecab320f06d8554ea6380940ec79",
+    "t10k-labels-idx1-ubyte.gz": "bb300cfdad3c16e7a12a480ee83cd310"
+  },
+  "sizes": {
+    "client_train": 42500,
+    "client_holdout": 7500,
+    "dev_val": 10000
+  },
+  "class_counts": {
+    "client_train": [
+      4250,
+      4250,
+      4250,
+      4250,
+      4250,
+      4250,
+      4250,
+      4250,
+      4250,
+      4250
+    ],
+    "client_holdout": [
+      750,
+      750,
+      750,
+      750,
+      750,
+      750,
+      750,
+      750,
+      750,
+      750
+    ],
+    "dev_val": [
+      1000,
+      1000,
+      1000,
+      1000,
+      1000,
+      1000,
+      1000,
+      1000,
+      1000,
+      1000
+    ]
+  },
+  "sha256_of_indices": {
+    "client_train": "94b58bc5849aa2e288f2416296ed0a8dc5bcae82b40956a4dfeb745855863c80",
+    "client_holdout": "25b5ef39d09002cfa499e311d78922e9a14c54b5e0df10d89ba6cbeb4093286e",
+    "dev_val": "3952729a7f8e751f5b8558f5a3a2bcef7ad8df2035d2df4aa2ac2cc9a4ad96b1"
+  }
+}

@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+data/raw/
+data/updates/
+mlruns/
+mlartifacts/
+report/**/*.aux
+report/**/*.log
+report/**/*.out
