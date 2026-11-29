@@ -6,3 +6,51 @@
 [5/24] M4|clean|seed100|T40|lr0.05|z1.0|a0.1 final5_dev=0.5717 (1925s) run_id=35b75667a2cb4590a2bebf4722aabbc4
 [6/24] M5|clean|seed100|T40|lr0.05|z1.0|a0.1 final5_dev=0.5493 (1850s) run_id=13b80069b70348eda5085c232b8c201b
 18 runs to do (6 already in dev_grid_s100.jsonl)
+=== restart Sun Nov 29 19:03:38 TSS 2026
+18 runs to do (6 already in dev_grid_s100.jsonl)
+[1/18] M6|clean|seed100|T40|lr0.05|z1.0|a0.1 final5_dev=0.5637 (174s) run_id=571d1d1f7e4344ce962f7c5a409a6022
+[2/18] M7|clean|seed100|T40|lr0.05|z1.0|a0.1 final5_dev=0.5625 (137s) run_id=2869e6f0fab8481d963f4e92c913f82b
+[3/18] M0|A1|seed100|T40|lr0.05|z1.0|a0.1 final5_dev=0.4890 (134s) run_id=f2b5564320e84e2da06867a6e3b6b48f
+[4/18] M1|A1|seed100|T40|lr0.05|z1.0|a0.1 final5_dev=0.5285 (110s) run_id=10c97dda46224243bbc21621c59f00a5
+[5/18] M2|A1|seed100|T40|lr0.05|z1.0|a0.1 final5_dev=0.5186 (91s) run_id=e69938979c4946d38515d77589fea47d
+[6/18] M3|A1|seed100|T40|lr0.05|z1.0|a0.1 final5_dev=0.5542 (128s) run_id=2311ca663ab145cabf4461bd06ec4c17
+Traceback (most recent call last):
+  File "C:\Users\Fatih\HACETTEPE\donem-2\AIE683-ML\project-adaselect-fl\scripts\run_grid.py", line 54, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "C:\Users\Fatih\HACETTEPE\donem-2\AIE683-ML\project-adaselect-fl\scripts\run_grid.py", line 48, in main
+    row = run_tracked(sim, cfg, a.experiment, out, update_dir=upd)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Fatih\HACETTEPE\donem-2\AIE683-ML\project-adaselect-fl\src\adaselect\tracking.py", line 77, in run_tracked
+    res: RunResult = sim.run(cfg, update_dir=update_dir)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Fatih\HACETTEPE\donem-2\AIE683-ML\project-adaselect-fl\src\adaselect\fl.py", line 160, in run
+    agg, sel = select_and_aggregate(cfg.method, U, q, cfg.k, cfg.f, client_order, sel_rng)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Fatih\HACETTEPE\donem-2\AIE683-ML\project-adaselect-fl\src\adaselect\selection.py", line 155, in select_and_aggregate
+    sel = adaselect(q, U, k, ADA_WEIGHTS[method], client_order)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Fatih\HACETTEPE\donem-2\AIE683-ML\project-adaselect-fl\src\adaselect\selection.py", line 93, in adaselect
+    pick = int(cands[np.argmin(position[cands])])
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Fatih\HACETTEPE\donem-2\AIE683-ML\project-adaselect-fl\.venv\Lib\site-packages\numpy\_core\fromnumeric.py", line 1440, in argmin
+    return _wrapfunc(a, 'argmin', axis=axis, out=out, **kwds)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Fatih\HACETTEPE\donem-2\AIE683-ML\project-adaselect-fl\.venv\Lib\site-packages\numpy\_core\fromnumeric.py", line 57, in _wrapfunc
+    return bound(*args, **kwds)
+           ^^^^^^^^^^^^^^^^^^^^
+ValueError: attempt to get argmin of an empty sequence
+=== restart after divergence fix Sun Nov 29 20:24:03 TSS 2026
+12 runs to do (12 already in dev_grid_s100.jsonl)
+[1/12] M4|A1|seed100|T40|lr0.05|z1.0|a0.1 final5_dev=0.1000 (46s) run_id=e275dc4cfef44078b90021cc38dfe126
+[2/12] M5|A1|seed100|T40|lr0.05|z1.0|a0.1 final5_dev=0.4873 (81s) run_id=c57cb617e64a420d9f8dde676e3b2626
+[3/12] M6|A1|seed100|T40|lr0.05|z1.0|a0.1 final5_dev=0.1406 (82s) run_id=f1d319736da54ed286fe32a5c154a9c6
+[4/12] M7|A1|seed100|T40|lr0.05|z1.0|a0.1 final5_dev=0.3116 (88s) run_id=f789eca9b07a4b9fa695b089bf3e2405
+[5/12] M0|A2|seed100|T40|lr0.05|z1.0|a0.1 final5_dev=0.7751 (95s) run_id=81063cf6816c450ba229945f4fda7a7f
+[6/12] M1|A2|seed100|T40|lr0.05|z1.0|a0.1 final5_dev=0.7452 (87s) run_id=a075e39735ae451c9fe4aa858f2bf298
+[7/12] M2|A2|seed100|T40|lr0.05|z1.0|a0.1 final5_dev=0.6909 (81s) run_id=30aa5a176a2843e7b556dd443ce691bb
+[8/12] M3|A2|seed100|T40|lr0.05|z1.0|a0.1 final5_dev=0.6175 (84s) run_id=4f9a1e6d6a814621833ba0fce2aaa33a
+[9/12] M4|A2|seed100|T40|lr0.05|z1.0|a0.1 final5_dev=0.5820 (83s) run_id=3a656fd6691644ee83d9ac0ecc189cab
+[10/12] M5|A2|seed100|T40|lr0.05|z1.0|a0.1 final5_dev=0.5905 (81s) run_id=5cfc74650c534adab8a262da62f173f3
+[11/12] M6|A2|seed100|T40|lr0.05|z1.0|a0.1 final5_dev=0.5891 (81s) run_id=cf0c1b51b46443c79cb5d8be13708b13
+[12/12] M7|A2|seed100|T40|lr0.05|z1.0|a0.1 final5_dev=0.1000 (79s) run_id=5bcedfbe197e48ccafe4c1131adbf9c6

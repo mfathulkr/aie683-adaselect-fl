@@ -1,3 +1,27 @@
 24 runs to do (0 already in dev_grid_s101.jsonl)
 [1/24] M0|clean|seed101|T40|lr0.05|z1.0|a0.1 final5_dev=0.8143 (500s) run_id=625229ce1455470c90edfbc6e5bd62dc
 [2/24] M1|clean|seed101|T40|lr0.05|z1.0|a0.1 final5_dev=0.7548 (373s) run_id=cebb11ca13b249368d11d101092a26ed
+=== restart Sun Nov 29 19:18:14 TSS 2026
+22 runs to do (2 already in dev_grid_s101.jsonl)
+[1/22] M2|clean|seed101|T40|lr0.05|z1.0|a0.1 final5_dev=0.7587 (95s) run_id=6c1992e8376041a190dcbe29b545ad01
+[2/22] M3|clean|seed101|T40|lr0.05|z1.0|a0.1 final5_dev=0.4892 (82s) run_id=88ba6b33b18f40148a56fac8ec3abef4
+[3/22] M4|clean|seed101|T40|lr0.05|z1.0|a0.1 final5_dev=0.5632 (83s) run_id=9872c76969c64dcdb7b674223e805c2d
+[4/22] M5|clean|seed101|T40|lr0.05|z1.0|a0.1 final5_dev=0.4246 (84s) run_id=04546ea8cd044373932cd8892b523b43
+[5/22] M6|clean|seed101|T40|lr0.05|z1.0|a0.1 final5_dev=0.6407 (83s) run_id=76d0e58654e8407cab4967f0b82a874e
+[6/22] M7|clean|seed101|T40|lr0.05|z1.0|a0.1 final5_dev=0.5834 (83s) run_id=c5a251b7205c4f5b9d32dcb5ca4ca70c
+[7/22] M0|A1|seed101|T40|lr0.05|z1.0|a0.1 final5_dev=0.6182 (86s) run_id=eb2766b9100b4776bdaa3b78992a4399
+[8/22] M1|A1|seed101|T40|lr0.05|z1.0|a0.1 final5_dev=0.5922 (84s) run_id=64dfa191524941f2b71ea2efb6fc0e80
+[9/22] M2|A1|seed101|T40|lr0.05|z1.0|a0.1 final5_dev=0.6126 (82s) run_id=19f2470117a740fa92b8bf40900a7388
+[10/22] M3|A1|seed101|T40|lr0.05|z1.0|a0.1 final5_dev=0.4548 (81s) run_id=b0b31059c73149bbbe93b458e35003a3
+[11/22] M4|A1|seed101|T40|lr0.05|z1.0|a0.1 final5_dev=0.1000 (81s) run_id=b0618a183b1741d0b7240f6d6c3579ce
+[12/22] M5|A1|seed101|T40|lr0.05|z1.0|a0.1 final5_dev=0.3629 (88s) run_id=22a5aeecabec449c9fdfae4ca15e13a0
+[13/22] M6|A1|seed101|T40|lr0.05|z1.0|a0.1 final5_dev=0.2069 (99s) run_id=a7569f72ec0044938591e287cd8dd24b
+[14/22] M7|A1|seed101|T40|lr0.05|z1.0|a0.1 final5_dev=0.3179 (93s) run_id=87e6bb2e009c4be2a333496ab65fdaad
+[15/22] M0|A2|seed101|T40|lr0.05|z1.0|a0.1 final5_dev=0.8117 (88s) run_id=e603fe7ede884c09939455e79720ce88
+[16/22] M1|A2|seed101|T40|lr0.05|z1.0|a0.1 final5_dev=0.7580 (82s) run_id=92e0ddb6c390496ba0c247aa7b175b40
+[17/22] M2|A2|seed101|T40|lr0.05|z1.0|a0.1 final5_dev=0.7639 (81s) run_id=11a3621adc9f4c3186e0cf49a73e2b28
+[18/22] M3|A2|seed101|T40|lr0.05|z1.0|a0.1 final5_dev=0.5571 (82s) run_id=77cc5b34bb364eeea74b2c188b4d00ac
+[19/22] M4|A2|seed101|T40|lr0.05|z1.0|a0.1 final5_dev=0.6010 (82s) run_id=c99244e650394ded889fcee5a1be4e5e
+[20/22] M5|A2|seed101|T40|lr0.05|z1.0|a0.1 final5_dev=0.5198 (81s) run_id=727f633ea34e4d59bc20dd839cb9fffe
+[21/22] M6|A2|seed101|T40|lr0.05|z1.0|a0.1 final5_dev=0.6344 (81s) run_id=0114a9b4efee43fa85c20712c13dfe3f
+[22/22] M7|A2|seed101|T40|lr0.05|z1.0|a0.1 final5_dev=0.1746 (81s) run_id=d6eceb569ca74c00ac7def48909cfa10

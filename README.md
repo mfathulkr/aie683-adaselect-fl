@@ -47,7 +47,15 @@ for s in 100 101 102; do
     --out results/dev_grid_s$s.jsonl
 done
 uv run python scripts/summarize.py                         # -> results/summary/*
+cd report/progress && tectonic main.tex                    # -> report/progress/main.pdf
 ```
+
+Run the seeds one after another: one 40-round run takes about 1.5 minutes on a
+laptop RTX 4060, and parallel GPU jobs on an 8 GB card slow everything down.
+`results/summary/abstract_numbers.tex` (numbers quoted in the abstract) is
+written by hand from `results/summary/summary.json`; `summarize.py` does not
+overwrite it. If a global model breaks down (non-finite weights or updates),
+the run stops, records `diverged_round` and carries its last accuracy forward.
 
 Every row of `results/*.jsonl` has a `run_id`; open it with
 `uv run mlflow ui --backend-store-uri sqlite:///mlflow.db`.

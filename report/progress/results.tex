@@ -1,0 +1,116 @@
+All numbers in this section use development seeds 100--102 and the
+development-validation split; the official test set and final seeds 0--7 are
+untouched. Tables and figures are produced by \texttt{scripts/summarize.py}
+from the logged runs (72 runs, each with its MLflow run ID).
+
+\subsection{Calibration and timing}
+Table~\ref{tab:calib} applies the calibration rules. A learning rate of 0.05
+clearly beats 0.01. At $z=0.38$, A2 does not lower M1's accuracy at all, so
+final runs use $z=1$ as the proposal prescribes; even at $z=1$ the drop stays
+below one point. A1 is strong: it costs M0 and M1 more than 20 points at
+round 20. Table~\ref{tab:timing} gives the median runtime of one 40-round run;
+the final grid of 192 runs therefore needs about
+$192 \times 95\,\mathrm{s} \times 1.25 \approx 6.3$ GPU hours.
+
+\input{calib.tex}
+
+\begin{table}[t]
+\centering
+\caption{Median wall-clock seconds per 40-round run (laptop RTX 4060, one
+job on the GPU). Every method trains all 20 clients, so runtimes are similar.}
+\label{tab:timing}
+\footnotesize
+\input{../../results/summary/table_timing.tex}
+\end{table}
+
+\subsection{Development grid}
+Table~\ref{tab:main} gives final-five-round accuracy for all eight methods and
+three conditions; Fig.~\ref{fig:curves} shows the mean learning curves and
+Table~\ref{tab:attsel} how many attackers each selection rule picks.
+
+\begin{table}[t]
+\centering
+\caption{Development-validation accuracy (\%), mean of the final five rounds,
+mean $\pm$ s.d. over seeds 100--102. Worst attack: per seed, the lower of the
+A1 and A2 values, then averaged.}
+\label{tab:main}
+\resizebox{\columnwidth}{!}{\input{../../results/summary/table_main.tex}}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{curves.pdf}
+\caption{Mean development-validation accuracy per round over seeds 100--102.
+Solid thick lines: M1 (all-update trimmed mean) and M4 (AdaSelect).}
+\label{fig:curves}
+\end{figure*}
+
+\begin{table}[t]
+\centering
+\caption{Attackers among the $K{=}10$ selected updates: mean per round and
+share of rounds with at least three (\%), over seeds 100--102. Random
+selection picks two on average.}
+\label{tab:attsel}
+\resizebox{\columnwidth}{!}{\input{../../results/summary/table_attsel.tex}}
+\end{table}
+
+\textbf{Primary contrast.} On worst-attack accuracy AdaSelect (M4) is far
+below the all-update trimmed mean (M1): 15.2\% versus 56.8\%, a paired
+difference of $-41.6$ points (per seed $-42.9$, $-49.2$, $-32.8$; 95\%
+$t$ interval $-62.2$ to $-21.1$). The secondary contrasts are M5$-$M1
+$=-17.3$ ($-45.9$ to $11.2$) and M3$-$M1 $=-5.4$ ($-25.7$ to $14.9$);
+random selection (M2$-$M1 $=-0.1$) and the plain mean (M0$-$M1 $=-1.2$) are
+within noise. With three seeds the intervals are wide, but the sign of the
+primary contrast is the same in every seed.
+
+\textbf{Which score is responsible?} Table~\ref{tab:attsel} explains most of
+the gap.
+(i) \emph{Reported accuracy $q$.} Attackers report $q=1$, so AdaSelect ranks
+them first. Under A1 it picks 3.6 of the 4 attackers per round and at least
+three in every round; the subset trimmed mean removes only two values per end
+and cannot absorb them. Without $q$ (M5) it picks 2.0, as many as random
+selection, and A1 accuracy rises from 15.2\% to 39.5\%.
+(ii) \emph{Update norm $d$.} A1 keeps each attacker's norm, so $d$ cannot
+expose it; without $d$ (M6) AdaSelect picks all four attackers in every A1
+round.
+(iii) \emph{Diversity $g$.} Under A2 the four attackers upload identical
+vectors; once one is chosen the others have zero diversity, so AdaSelect
+picks only 0.9 per round and keeps 56.2\% accuracy. Without $g$ (M7) it picks
+4.0 and falls to 16.1\%. Under A1, in contrast, reversed updates look diverse
+and $g$ pulls them in (3.6 with $g$ versus 2.9 without). The Krum-score
+control shows the expected mirror image: it avoids reversed updates (0.6) but
+picks the identical A2 uploads (3.1).
+
+\textbf{Clean data.} Selection also hurts without any attack. All
+deterministic rules (M3--M7) reach only 51.9--61.0\% clean accuracy, against
+76.1\% for M1 and 74.2\% for random selection with the same subset size and
+trimming (clean M4$-$M1 $=-19.3$, $-25.4$ to $-13.2$). The loss therefore
+comes from \emph{which} updates are chosen, not from using ten instead of
+twenty. These rules concentrate on few clients: the ten most selected clients
+receive 85--92\% of all selections (random: 56\%) and up to eight clients are
+never selected in a run. The five rarest honest clients are not excluded---
+AdaSelect selects them in 67\% of rounds, random selection in 47\%---yet their
+final holdout accuracy is 56.3\% under AdaSelect versus 72.7\% under M1. The
+plain mean beats the trimmed mean on clean data ($+5.6$ points, $4.3$ to
+$6.8$), as expected when no client is malicious but data are heterogeneous.
+
+\textbf{Attacks.} A1 lowers M0 by 26 and M1 by 19 points. A2 at $z=1$ is
+weak against the all-update rules (M1: 75.4\% versus 76.1\% clean); it is
+destructive only for AdaSelect without $g$ (M7), which selects all four
+identical uploads. The Krum-score rule also selects them but does not lose
+accuracy, because the A2 vector lies close to the honest mean.
+
+\textbf{Diverged runs (deviation).} In two runs the global model broke down
+(non-finite weights): M4 under A1 (seed 100, round 20) and M7 under A2
+(seed 100, round 39). The proposal did not specify this case; the simulator
+now stops such a run and carries its last accuracy (10\%, chance level) to the
+remaining rounds. No other run is affected, and the rule is fixed before the
+final runs.
+
+\textbf{What this means for the final study.} These development results
+already suggest a negative answer to the research question for this rule and
+threat model. Following the proposal we will not modify AdaSelect, its
+weights or the attacks after seeing them; the final runs, the test set and
+the identical-pool replays (Section~\ref{sec:plan}) will show whether the
+pattern holds on eight new seeds and separate the effect of dishonest reports
+from that of the reduced trimming capacity.

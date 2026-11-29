@@ -41,7 +41,9 @@ def load() -> pd.DataFrame:
                              "att_sel_mean": float(np.mean(r["attackers_selected"])) if r["attackers_selected"] else np.nan,
                              "frac_ge3": r["frac_rounds_ge3_attackers"], "seconds": r["seconds"],
                              "attempts": r["partition_attempts"], "sizes": r["client_sizes"],
-                             "diverged_round": r.get("diverged_round")})
+                             "diverged_round": r.get("diverged_round"),
+                             "sel_counts": r["selection_counts"], "rare5": r["rare5_clients"],
+                             "rounds": int(c["rounds"])})
     return pd.DataFrame(rows)
 
 
@@ -77,6 +79,15 @@ def main():
     clean_contrasts = [paired(clean, m, "M1") for m in METHODS if m != "M1" and m in clean.columns]
 
     sel = df[df.method.isin(METHODS[2:])].groupby(["method", "attack"])[["att_sel_mean", "frac_ge3"]].mean()
+    # concentration of selection in clean runs: clients never selected, share of the 10 most selected
+    conc = {}
+    for m in METHODS[2:]:
+        sub = df[(df.method == m) & (df.attack == "clean")]
+        never = [int((np.asarray(c) == 0).sum()) for c in sub.sel_counts]
+        top10 = [float(np.sort(c)[::-1][:10].sum() / np.sum(c)) for c in sub.sel_counts]
+        rare_rate = [float(np.asarray(c)[list(r5)].mean() / T) for c, r5, T in zip(sub.sel_counts, sub.rare5, sub.rounds)]
+        conc[m] = {"never_selected_per_seed": never, "top10_share": float(np.mean(top10)),
+                   "rare5_selection_rate": float(np.mean(rare_rate))}
     sel.to_csv(OUT / "attacker_selection.csv")
     rare = df.pivot_table(index="method", columns="attack", values="rare5_holdout_acc", aggfunc="mean")
     rare.to_csv(OUT / "rare5_holdout_acc.csv")
@@ -98,6 +109,7 @@ def main():
         "attacker_selection": {f"{m}|{a}": v for (m, a), v in sel.to_dict(orient="index").items()},
         "rare5_holdout_acc": rare.to_dict(orient="index"),
         "median_seconds_per_run": timing.to_dict(),
+        "selection_concentration_clean": conc,
         "partition": part,
         "diverged_runs": [f"{r.method}|{r.attack}|{r.seed}@{int(r.diverged_round)}" for r in df.itertuples()
                           if r.diverged_round is not None and not pd.isna(r.diverged_round)],
@@ -144,11 +156,12 @@ def main():
     (OUT / "table_attsel.tex").write_text("\n".join(lines), encoding="utf-8")
 
     # timing table (median seconds per 40-round run; used to budget the final runs)
-    lines = [r"\begin{tabular}{lcc}", r"\toprule", r"Method & Median s/run & Max s/run \\", r"\midrule"]
+    # (maxima are not shown: a few early runs shared the GPU with other jobs and are inflated)
+    lines = [r"\begin{tabular}{lc}", r"\toprule", r"Method & Median s/run \\", r"\midrule"]
     for m in METHODS:
         s = df[df.method == m].seconds
         if len(s):
-            lines.append(f"{m} {LABELS[m]} & {s.median():.0f} & {s.max():.0f} \\\\")
+            lines.append(f"{m} {LABELS[m]} & {s.median():.0f} \\\\")
     lines += [r"\bottomrule", r"\end{tabular}"]
     (OUT / "table_timing.tex").write_text("\n".join(lines), encoding="utf-8")
 
