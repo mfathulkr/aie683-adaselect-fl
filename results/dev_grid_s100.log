@@ -1,0 +1,8 @@
+24 runs to do (0 already in dev_grid_s100.jsonl)
+[1/24] M0|clean|seed100|T40|lr0.05|z1.0|a0.1 final5_dev=0.7986 (397s) run_id=b86e760ed5b64997b6fd28c40a2261e2
+[2/24] M1|clean|seed100|T40|lr0.05|z1.0|a0.1 final5_dev=0.7411 (415s) run_id=18c74b1a259a4a1d9edd36990051146e
+[3/24] M2|clean|seed100|T40|lr0.05|z1.0|a0.1 final5_dev=0.6906 (697s) run_id=0f120d93b5ac4687b6e0b397882e70e3
+[4/24] M3|clean|seed100|T40|lr0.05|z1.0|a0.1 final5_dev=0.5397 (1461s) run_id=93f449c6b5aa40ee943427c0305b5bc6
+[5/24] M4|clean|seed100|T40|lr0.05|z1.0|a0.1 final5_dev=0.5717 (1925s) run_id=35b75667a2cb4590a2bebf4722aabbc4
+[6/24] M5|clean|seed100|T40|lr0.05|z1.0|a0.1 final5_dev=0.5493 (1850s) run_id=13b80069b70348eda5085c232b8c201b
+18 runs to do (6 already in dev_grid_s100.jsonl)

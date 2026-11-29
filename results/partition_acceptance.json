@@ -1,0 +1,10 @@
+{
+  "draws": 2000,
+  "min_train": 200,
+  "min_holdout": 20,
+  "n_clients": 20,
+  "acceptance_rate": {
+    "0.1": 0.226,
+    "1.0": 1.0
+  }
+}

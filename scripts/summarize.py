@@ -102,6 +102,14 @@ def main():
     }
     (OUT / "summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
 
+    acc = json.loads((ROOT / "results" / "partition_acceptance.json").read_text(encoding="utf-8"))
+    rate = acc["acceptance_rate"]["0.1"]
+    sent = (f"with $\\alpha=0.1$, {100 * rate:.1f}\\% of 2,000 independent draws are accepted. "
+            "For development seeds " + "/".join(str(p["seed"]) for p in part) + " the accepted allocation was draw "
+            + "/".join(str(p["attempts"]) for p in part) + ", and client training sets range from "
+            + ", ".join(f"{p['min_size']}--{p['max_size']}" for p in part) + " images.")
+    (OUT / "partition_sentence.tex").write_text(sent, encoding="utf-8")
+
     # LaTeX table for the report
     lines = [r"\begin{tabular}{lcccc}", r"\toprule",
              r"Method & Clean & A1 & A2 & Worst attack \\", r"\midrule"]

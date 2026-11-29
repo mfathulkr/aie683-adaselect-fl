@@ -1,0 +1,3 @@
+24 runs to do (0 already in dev_grid_s101.jsonl)
+[1/24] M0|clean|seed101|T40|lr0.05|z1.0|a0.1 final5_dev=0.8143 (500s) run_id=625229ce1455470c90edfbc6e5bd62dc
+[2/24] M1|clean|seed101|T40|lr0.05|z1.0|a0.1 final5_dev=0.7548 (373s) run_id=cebb11ca13b249368d11d101092a26ed
