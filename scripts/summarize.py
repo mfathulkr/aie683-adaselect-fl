@@ -40,7 +40,8 @@ def load() -> pd.DataFrame:
                              "rare5_holdout_acc": r["rare5_holdout_acc"],
                              "att_sel_mean": float(np.mean(r["attackers_selected"])) if r["attackers_selected"] else np.nan,
                              "frac_ge3": r["frac_rounds_ge3_attackers"], "seconds": r["seconds"],
-                             "attempts": r["partition_attempts"], "sizes": r["client_sizes"]})
+                             "attempts": r["partition_attempts"], "sizes": r["client_sizes"],
+                             "diverged_round": r.get("diverged_round")})
     return pd.DataFrame(rows)
 
 
@@ -98,6 +99,8 @@ def main():
         "rare5_holdout_acc": rare.to_dict(orient="index"),
         "median_seconds_per_run": timing.to_dict(),
         "partition": part,
+        "diverged_runs": [f"{r.method}|{r.attack}|{r.seed}@{int(r.diverged_round)}" for r in df.itertuples()
+                          if r.diverged_round is not None and not pd.isna(r.diverged_round)],
         "run_ids": {f"{r.method}|{r.attack}|{r.seed}": r.run_id for r in df.itertuples()},
     }
     (OUT / "summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
@@ -123,6 +126,31 @@ def main():
         lines.append(f"{m} {LABELS[m]} & " + " & ".join(cells) + r" \\")
     lines += [r"\bottomrule", r"\end{tabular}"]
     (OUT / "table_main.tex").write_text("\n".join(lines), encoding="utf-8")
+
+    # attackers among the K selected updates per round (mean over rounds and seeds)
+    lines = [r"\begin{tabular}{lcccc}", r"\toprule",
+             r"Method & \multicolumn{2}{c}{A1} & \multicolumn{2}{c}{A2} \\",
+             r" & mean & $\geq 3$ (\%) & mean & $\geq 3$ (\%) \\", r"\midrule"]
+    for m in METHODS[2:]:
+        cells = []
+        for a in ("A1", "A2"):
+            if (m, a) in sel.index:
+                v = sel.loc[(m, a)]
+                cells += [f"{v.att_sel_mean:.2f}", f"{100 * v.frac_ge3:.0f}"]
+            else:
+                cells += ["--", "--"]
+        lines.append(f"{m} {LABELS[m]} & " + " & ".join(cells) + r" \\")
+    lines += [r"\bottomrule", r"\end{tabular}"]
+    (OUT / "table_attsel.tex").write_text("\n".join(lines), encoding="utf-8")
+
+    # timing table (median seconds per 40-round run; used to budget the final runs)
+    lines = [r"\begin{tabular}{lcc}", r"\toprule", r"Method & Median s/run & Max s/run \\", r"\midrule"]
+    for m in METHODS:
+        s = df[df.method == m].seconds
+        if len(s):
+            lines.append(f"{m} {LABELS[m]} & {s.median():.0f} & {s.max():.0f} \\\\")
+    lines += [r"\bottomrule", r"\end{tabular}"]
+    (OUT / "table_timing.tex").write_text("\n".join(lines), encoding="utf-8")
 
     # Figure: mean dev-accuracy curves
     fig, axes = plt.subplots(1, 3, figsize=(10, 3.0), sharey=True)

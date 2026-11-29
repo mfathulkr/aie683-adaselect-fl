@@ -67,6 +67,7 @@ class RunResult:
     rare5_clients: list[int] = field(default_factory=list)
     rare5_holdout_acc: float = float("nan")
     frac_rounds_ge3_attackers: float = float("nan")
+    diverged_round: int | None = None
     seconds: float = 0.0
 
 
@@ -130,6 +131,7 @@ class Simulator:
 
         dev_acc, test_acc, att_sel = [], [], []
         sel_counts = np.zeros(cfg.n_clients, dtype=int)
+        diverged_round = None
         for rnd in range(1, cfg.rounds + 1):
             updates = torch.empty(cfg.n_clients, w.numel(), device=dev)
             q_honest = np.zeros(cfg.n_clients)
@@ -157,8 +159,12 @@ class Simulator:
 
             U = apply_attack(updates, attackers, cfg.attack, cfg.z)
             q = reported_q(q_honest, attackers, cfg.attack)
-            agg, sel = select_and_aggregate(cfg.method, U, q, cfg.k, cfg.f, client_order, sel_rng)
-            w = w + agg  # server step size 1
+            if torch.isfinite(U).all():
+                agg, sel = select_and_aggregate(cfg.method, U, q, cfg.k, cfg.f, client_order, sel_rng)
+                w = w + agg  # server step size 1
+            else:  # local training from a broken global model produced non-finite updates
+                sel = None
+                w = w + float("nan")
             if sel is not None:
                 sel_counts[sel] += 1
                 att_sel.append(int(np.isin(sel, attackers).sum()))
@@ -169,6 +175,14 @@ class Simulator:
                 test_acc.append(_accuracy(model, self.test_x, self.test_y))
             if on_round is not None:
                 on_round(rnd, dev_acc[-1], test_acc[-1] if test_acc else None)
+            if not torch.isfinite(w).all():
+                # The global model has broken down (non-finite weights) and cannot recover:
+                # stop and carry its accuracy forward for the remaining rounds.
+                diverged_round = rnd
+                dev_acc += [dev_acc[-1]] * (cfg.rounds - rnd)
+                if test_acc:
+                    test_acc += [test_acc[-1]] * (cfg.rounds - rnd)
+                break
 
         # final-model holdout accuracy per client and rarity of honest clients
         vector_to_parameters(w.clone(), model.parameters())
@@ -194,5 +208,6 @@ class Simulator:
             rare5_clients=rare5,
             rare5_holdout_acc=float(np.mean([hold_acc[k] for k in rare5])),
             frac_rounds_ge3_attackers=float(np.mean(np.array(att_sel) >= 3)) if att_sel else float("nan"),
+            diverged_round=diverged_round,
             seconds=time.time() - t0,
         )

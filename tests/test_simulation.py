@@ -22,3 +22,13 @@ def test_updates_are_not_aliased_and_methods_differ(sim):
     assert a.dev_acc == c.dev_acc  # deterministic for a fixed seed
     assert a.dev_acc != b.dev_acc  # method/attack change the trajectory
     assert a.attackers == b.attackers and a.client_sizes == b.client_sizes  # matched across methods
+
+
+def test_diverged_run_stops_cleanly(sim):
+    # An absurd learning rate breaks the global model; AdaSelect must not crash on
+    # non-finite updates and the run must still report one accuracy per round.
+    from adaselect.fl import RunConfig
+
+    r = sim.run(RunConfig(method="M4", attack="A1", seed=5, rounds=3, lr=1e6))
+    assert r.diverged_round is not None
+    assert len(r.dev_acc) == 3
