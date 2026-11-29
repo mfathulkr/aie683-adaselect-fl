@@ -43,7 +43,7 @@ def main(argv=None) -> None:
     for i, cfg in enumerate(todo, 1):
         t = time.time()
         upd = None
-        if cfg.save_update_rounds:
+        if cfg.save_update_rounds and cfg.method == "M1":  # replay pools come from M1 only
             upd = ROOT / "data" / "updates" / f"{cfg.method}-{cfg.attack}-s{cfg.seed}-T{cfg.rounds}"
         row = run_tracked(sim, cfg, a.experiment, out, update_dir=upd)
         print(f"[{i}/{len(todo)}] {config_key(cfg)} final5_dev={row['final5_dev']:.4f} "

@@ -1,0 +1,32 @@
+\textbf{Fixed before the test set is opened.} Learning rate 0.05, ALIE
+strength $z=1$, $T=40$ rounds, $K=10$, $f=4$, $\alpha=0.1$, the eight methods and
+the primary measure above. These settings were chosen only on development
+seeds and the development-validation split, following the rules written in the
+proposal; they will not be changed after test results are seen.
+
+\textbf{Final runs (by 14 December).} The core grid is 8 methods $\times$ 3
+conditions $\times$ 8 final seeds (0--7) $=192$ runs, evaluated on the official
+test set. Using the timed development runs (Table~\ref{tab:timing}) we budget
+from the largest median runtime plus 25\%. If the budget does not fit, we first
+drop the optional $\alpha=1$ runs, then reduce $T$ to 30, and then the number of
+seeds to six (144 runs). Test results and significance never drive these choices.
+
+\textbf{Identical-pool replays.} The simulator already saves M1's update pools
+at rounds 1, 10, 20 and 40. We will rerun every selection rule on these saved
+pools, add a DivFL-inspired facility-location selector~\cite{r1}, and sweep the
+ten non-negative weight triples in multiples of $1/3$ that sum to one. We will
+also replace the attackers' reported $q$ with its true value, and trim four
+instead of two values per end in subsets, to separate the effect of dishonest
+reports from that of reduced trimming capacity. These checks explain behaviour
+on identical inputs; they are not separate training results or tuning data.
+
+\textbf{Paper and presentation.} Slides by 23 December, talk on 24 December,
+final 6--8 page paper and code in finals week. One author leads data and
+attacks, the other selection and tracking; both review the evaluation.
+
+\textbf{Risks.} (i) A2 at $z=1$ is weak against the trimmed mean in our
+setting (Table~\ref{tab:calib}); following the proposal we report it as it is
+rather than strengthening it after seeing results. (ii) Three development seeds
+give wide intervals; the final analysis uses eight. (iii) Results cover two
+attacks, one dataset and one heterogeneity level and should not be read as a
+general robustness claim.

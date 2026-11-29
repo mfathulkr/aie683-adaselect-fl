@@ -1,0 +1,252 @@
+\documentclass[conference]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\pagestyle{plain}
+\graphicspath{{../../results/summary/}}
+
+\begin{document}
+
+\title{Does Adaptive Update Selection Help in Heterogeneous Federated Learning? A Component Audit\\[2pt]
+\large Progress report (draft paper with preliminary results)}
+
+\author{\IEEEauthorblockN{Erkam Akbas and Mehmet Fatih Ulker}
+\IEEEauthorblockA{AIE683 Machine Learning, Hacettepe University}}
+
+\maketitle
+
+\begin{abstract}
+Federated learning (FL) combines model updates from clients with different
+data, and some clients may try to poison the shared model. A common response is
+to aggregate robustly; another is to select only a subset of updates. We study
+AdaSelect, a memoryless rule that keeps $K$ of $N$ updates by combining three
+scores---the client's reported local accuracy $q$, the update norm $d$ and the
+diversity $g$ of the update with respect to those already chosen---and ask
+whether it improves clean accuracy over an all-update coordinate-wise trimmed
+mean under two poisoning attacks, and which score explains any difference.
+This progress report describes the simulator, the eight compared methods and
+the leakage-free protocol, and reports development-only results:
+\input{../../results/summary/abstract_numbers.tex}
+All numbers come from development seeds on a development-validation split; the
+official test set has not been evaluated.
+\end{abstract}
+
+\noindent\textit{Target venue:} a federated-learning workshop at a 2027 ML
+conference (to be confirmed); this draft follows the IEEE conference template.
+
+\section{Introduction}
+In federated learning a server repeatedly sends a global model to clients,
+each client trains on its own data and uploads an update, and the server
+combines the updates into the next global model~\cite{r4}. When client data are
+heterogeneous, honest updates already disagree; when some clients are
+malicious, they can upload updates designed to move the model in a harmful
+direction while looking ordinary~\cite{r8}. Robust aggregators such as Krum and
+the coordinate-wise trimmed mean bound the influence of outliers~\cite{r5,r6}.
+A second family of defenses \emph{selects} which updates to aggregate, using
+signals such as client history, server-side checks or diversity~\cite{r1,r2,r3,r10}.
+
+Selection is appealing but double-edged. A rule that rewards high reported
+accuracy can be gamed by an attacker who simply reports a perfect score; a rule
+that rewards diversity may prefer exactly the updates that differ from the
+honest majority; and a rule that penalizes large updates may exclude honest
+clients with unusual data~\cite{r9}. Complete systems combine several such
+scores, which makes it hard to tell which component helps and which one hurts.
+
+\textbf{Research question.} \emph{Does selecting $K$ of $N$ updates with
+reported local accuracy, update size and diversity improve clean test accuracy
+under two poisoning attacks, compared with combining all updates with a
+trimmed mean---and which of the three scores is responsible?}
+
+\textbf{Contribution.} Unlike DivFL, MAB-RFL and FED-BASTION, which build
+complete selection or filtering systems~\cite{r1,r2,r3}, we study when
+AdaSelect's three selection scores help or hurt an all-update trimmed mean,
+using matched experiments, a Krum-score control and checks on identical update
+sets that link selection behaviour to accuracy and to the representation of
+honest clients. We do not promise a robustness proof or communication savings;
+selection happens after all clients have trained and uploaded. A negative result
+is a valid outcome.
+
+\textbf{Status.} The full pipeline is implemented and tested
+(Section~\ref{sec:repro}); calibration, a timed pilot and a development grid of
+all eight methods under three conditions are complete
+(Section~\ref{sec:results}). Final runs on eight seeds and the test set follow
+the fixed plan in Section~\ref{sec:plan}.
+
+\section{Related Work}
+\textbf{Closest works.} DivFL~\cite{r1} selects a client subset whose gradient
+information best represents the full population by approximately maximizing a
+submodular facility-location objective; it targets heterogeneity and efficiency,
+not poisoning. MAB-RFL~\cite{r2} couples robust aggregation with adaptive client
+selection driven by each client's past behaviour, and detects malicious updates.
+FED-BASTION~\cite{r3}, according to its publisher abstract, layers anomaly
+filtering, server-side performance checks and quality-based ranking to choose
+honest clients. Our study is narrower: a memoryless three-score rule, one score
+removed at a time, compared against the all-update trimmed mean that each of
+these systems could fall back on. We make no claim of superiority over these
+complete systems.
+
+\textbf{Aggregation and attacks.} FedAvg~\cite{r4} is the standard training
+framework. Krum~\cite{r5} picks the update with the smallest sum of squared
+distances to its nearest neighbours; the coordinate-wise trimmed mean~\cite{r6}
+discards the largest and smallest values of every coordinate; Bulyan~\cite{r7}
+combines both and shows that high-dimensional attacks can hide inside the
+spread of honest updates. ALIE (``a little is enough'')~\cite{r8} exploits this
+by shifting every coordinate by a small multiple of its standard deviation, which
+defeats many robust rules.
+
+\textbf{Heterogeneity and dishonest reports.} Singh et al.~\cite{r9} show that
+poisoning detectors may exclude honest clients whose data are rare under
+non-i.i.d.\ splits. FedCUS~\cite{r10} studies diversity-driven selection and
+dishonest client reports; its available publisher material includes a
+dishonest-client test, but we have not accessed its full paper. These works
+limit our novelty claim to the controlled component analysis.
+
+\section{Method}
+\subsection{Federated setting}
+We simulate $N{=}20$ clients for $T{=}40$ rounds. In every round all clients
+start from the global weights $w_t$, report $q_k$---the accuracy of $w_t$ on
+their own training data, measured before local training---and train one local
+epoch with batch size 32 and a fresh SGD optimizer (no momentum or weight
+decay). Client $k$ uploads $\Delta_k = w_t^{(k)} - w_t$. The server forms an
+aggregate $\bar\Delta$ and sets $w_{t+1} = w_t + \bar\Delta$ (server step size~1).
+Aggregation is uniform; there is no dataset-size weighting, so selection effects
+are not mixed with weighting effects.
+
+\subsection{AdaSelect}
+Let $r(\cdot)$ map a score vector to average ranks scaled to $[0,1]$. The
+server computes $d_k=\lVert\Delta_k\rVert_2$ and ranks $q$ and $d$ once over all
+clients. The diversity of a remaining client $i$ given the selected set $S$ is
+\begin{equation}
+g_i(S)=\frac{1}{|S|}\sum_{s\in S}\frac{1-\cos(\Delta_i,\Delta_s)}{2},\qquad g_i(\emptyset)=0,
+\end{equation}
+with $\cos=0$ whenever a zero vector is involved; $g$ is re-ranked among the
+remaining clients at every step. AdaSelect greedily adds
+\begin{equation}
+\arg\max_{i\notin S}\; w_q\,r(q)_i - w_d\,r(d)_i + w_g\,r(g(S))_i
+\end{equation}
+until $|S|=K{=}10$, with $w_q=w_d=w_g=1$. Scores within
+$10^{-12}(|w_q|+|w_d|+|w_g|)$ of the maximum are tied and resolved by a fixed,
+seeded client order. Removing a score sets its weight to zero. This is a
+heuristic, not a submodular objective.
+
+\subsection{Compared methods}
+\begin{itemize}
+\item \textbf{M0} uniform mean of all 20 updates (FedAvg-style);
+\item \textbf{M1} all-update coordinate-wise trimmed mean~\cite{r6}, trimming
+$f{=}4$ values per end;
+\item \textbf{M2} $K$ random updates;
+\item \textbf{M3} the $K$ smallest Krum scores~\cite{r5}, each the sum of squared
+distances to the $N-f-2=14$ nearest other updates (a structural control, not Bulyan);
+\item \textbf{M4} full AdaSelect; \textbf{M5--M7} AdaSelect without $q$, $d$ or $g$.
+\end{itemize}
+M2--M7 aggregate their subset with a trimmed mean that removes two values per
+end (the same 20\% fraction as M1), also in clean runs. A subset can contain more
+than two attackers, so M4$-$M1 combines the effect of selection and of the
+changed trimming capacity; neither trimming count guarantees robustness under
+heterogeneous data. Every method pays for all-client training, reporting and
+uploading.
+
+\subsection{Threat model}
+Four attackers are drawn at random, independently of the data, and kept fixed
+across methods; in clean runs they behave honestly. Under attack they report
+$q=1$ and change only their uploads. \textbf{A1} reverses each attacker's own
+update, keeping its norm. \textbf{A2} is an omniscient ALIE-style
+attack~\cite{r8}: all four attackers upload $\mu + z\sigma$, where $\mu$ and
+$\sigma$ are the coordinate-wise mean and population standard deviation of all
+20 updates before poisoning (the original ALIE estimates them from compromised
+workers only). Because the four uploads are identical, a selection rule that
+groups similar updates can pick them together; this known weakness is not our
+finding.
+
+\section{Experimental Setup}
+\subsection{Data and split}
+We use Fashion-MNIST~\cite{r11} (60,000 training and 10,000 test grayscale
+$28\times28$ images, ten classes, MIT license), downloaded from the official
+Zalando repository with MD5 checks. The 60,000 training images are split once,
+class-stratified and without overlap, into 42,500 client-training, 7,500
+client-holdout and 10,000 development-validation images; the split manifest is
+versioned. The official test set remains closed until all settings are fixed.
+Pixels are divided by 255; there is no augmentation.
+
+\subsection{Client partition}
+For every class $c$ we draw client proportions $p_c\sim\mathrm{Dir}(\alpha\mathbf{1}_{20})$
+with $\alpha=0.1$ and use the same proportions to split that class's
+client-training and client-holdout images, so a client's holdout matches its
+training distribution. An allocation is accepted only if every client has at
+least 200 training and 20 holdout images (at most 1,000 draws). This rejection
+step changes the distribution; \input{../../results/summary/partition_sentence.tex}
+
+\subsection{Model and training}
+The CNN has 184,586 parameters: two valid $5\times5$ convolutions with 32 and 64
+channels, each followed by ReLU and $2\times2$ max pooling, then fully connected
+layers 1024--128--10 with a hidden ReLU, trained with cross-entropy.
+
+\subsection{Randomness and matching}
+Each run seed is split into independent streams for the partition, attacker
+identities, initial weights, the seeded client order and random selection (M2).
+Minibatch order depends only on (seed, round, client). For a given seed every
+method therefore sees the same clients, attackers, initialization and
+minibatch order, and the selection rule cannot change training randomness.
+Development seeds are 100--102; final seeds are 0--7.
+
+\subsection{Calibration (development only)}
+As fixed in the proposal: (i) the shared learning rate is chosen from
+$\{0.01, 0.05\}$ by the mean round-20 development-validation accuracy of clean
+M1 on seeds 100--102 (ties choose 0.01); (ii) with that rate we compare clean
+and A2 M1 at $z=0.38$; if accuracy falls by less than two percentage points
+(pp), final runs use $z=1$; (iii) we report A1's development effect on M0 and M1
+without strengthening it.
+
+\subsection{Measures and statistics}
+For each method, seed and attack we average development-validation accuracy
+over the final five rounds, then take the lower of the two attack averages
+(\emph{worst-attack accuracy}). The primary contrast is M4$-$M1. We report all
+paired seed differences, their mean in pp and an approximate 95\% paired $t$
+interval; with few seeds the normality assumption is strong, a $\pm1$\,pp band
+describes effect size, and a non-significant result does not prove
+equivalence. Clients and rounds are not independent repeats. Secondary,
+descriptive contrasts are M5$-$M1 and M3$-$M1, then the other ablations and
+clean accuracy. We also record how many attackers each selection rule picks and
+the mean final holdout accuracy of the five rarest of the 16 reference-honest
+clients, where rarity is the total-variation distance between a client's and
+the global training-label histogram.
+
+\subsection{Tracking and reproducibility}\label{sec:repro}
+All runs are logged to MLflow (SQLite store); every result row also stores its
+MLflow run ID. The code (Python 3.12, PyTorch 2.10, CUDA 12.8) is managed with
+\texttt{uv} and a committed \texttt{uv.lock}; the repository contains unit tests
+for the split, the partition, the CNN size, both attacks, the trimmed mean, Krum
+scores and AdaSelect tie-breaking, plus an integration test that checks
+determinism and that methods are matched on clients and attackers.
+Repository: \textbf{[GitHub URL to be added before submission]}.
+
+\section{Preliminary Results}\label{sec:results}
+\input{results.tex}
+
+\section{Remaining Work and Plan}\label{sec:plan}
+\input{plan.tex}
+
+\section*{AI-use statement}
+OpenAI Codex and Claude (Anthropic) helped check the literature, implement and
+test the simulation code, run the development experiments and draft this
+report. The authors remain responsible for verifying the code, the numbers and
+the text.
+
+\begin{thebibliography}{99}
+\bibitem{r1} R. Balakrishnan et al., ``Diverse client selection for federated learning via submodular maximization,'' in \emph{Proc. ICLR}, 2022. \url{https://openreview.net/forum?id=nwKXyFvaUm}
+\bibitem{r2} W. Wan et al., ``Shielding federated learning: Robust aggregation with adaptive client selection,'' in \emph{Proc. IJCAI}, 2022, pp. 753--760. \url{https://doi.org/10.24963/ijcai.2022/106}
+\bibitem{r3} Trivikram, B. Muniyal, and V. Pais, ``FED-BASTION: a multilayer Byzantine resilient honest client selection framework using federated learning method,'' \emph{Engineering Research Express}, vol. 8, art. 115224, 2026. \url{https://doi.org/10.1088/2631-8695/ae7548}
+\bibitem{r4} H. B. McMahan et al., ``Communication-efficient learning of deep networks from decentralized data,'' in \emph{Proc. AISTATS}, 2017, pp. 1273--1282.
+\bibitem{r5} P. Blanchard et al., ``Machine learning with adversaries: Byzantine tolerant gradient descent,'' in \emph{Proc. NeurIPS}, 2017.
+\bibitem{r6} D. Yin et al., ``Byzantine-robust distributed learning: Towards optimal statistical rates,'' in \emph{Proc. ICML}, 2018, pp. 5650--5659.
+\bibitem{r7} E. M. El Mhamdi, R. Guerraoui, and S. Rouault, ``The hidden vulnerability of distributed learning in Byzantium,'' in \emph{Proc. ICML}, 2018, pp. 3521--3530.
+\bibitem{r8} M. Baruch, G. Baruch, and Y. Goldberg, ``A little is enough: Circumventing defenses for distributed learning,'' in \emph{Proc. NeurIPS}, 2019.
+\bibitem{r9} A. K. Singh, A. Blanco-Justicia, and J. Domingo-Ferrer, ``Fair detection of poisoning attacks in federated learning on non-i.i.d. data,'' \emph{Data Mining and Knowledge Discovery}, vol. 37, pp. 1998--2023, 2023.
+\bibitem{r10} Z.-H. Guo et al., ``FedCUS: A client-unperceived selection strategy for data heterogeneity in federated learning,'' \emph{Journal of Computer Science and Technology}, 2026. \url{https://doi.org/10.1007/s11390-026-5310-1}
+\bibitem{r11} H. Xiao, K. Rasul, and R. Vollgraf, ``Fashion-MNIST: a novel image dataset for benchmarking machine learning algorithms,'' arXiv:1708.07747, 2017.
+\end{thebibliography}
+\end{document}

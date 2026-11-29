@@ -1,0 +1,86 @@
+2026/11/29 05:00:00 INFO mlflow.store.db.utils: Creating initial MLflow database tables...
+2026/11/29 05:00:00 INFO mlflow.store.db.utils: Updating database tables
+2026/11/29 05:00:01 INFO mlflow.tracking.fluent: Experiment with name 'calibration' does not exist. Creating a new experiment.
+M1|clean|seed100|T20|lr0.01|z0.38|a0.1: round-20 dev=0.5705
+M1|clean|seed101|T20|lr0.01|z0.38|a0.1: round-20 dev=0.5617
+M1|clean|seed102|T20|lr0.01|z0.38|a0.1: round-20 dev=0.6328
+M1|clean|seed100|T20|lr0.05|z0.38|a0.1: round-20 dev=0.7125
+M1|clean|seed101|T20|lr0.05|z0.38|a0.1: round-20 dev=0.6960
+M1|clean|seed102|T20|lr0.05|z0.38|a0.1: round-20 dev=0.7328
+M1|A2|seed100|T20|lr0.05|z0.38|a0.1: round-20 dev=0.7250
+M1|A2|seed101|T20|lr0.05|z0.38|a0.1: round-20 dev=0.7201
+M1|A2|seed102|T20|lr0.05|z0.38|a0.1: round-20 dev=0.7122
+M1|A2|seed100|T20|lr0.05|z1.0|a0.1: round-20 dev=0.7062
+M1|A2|seed101|T20|lr0.05|z1.0|a0.1: round-20 dev=0.7151
+M1|A2|seed102|T20|lr0.05|z1.0|a0.1: round-20 dev=0.7090
+M0|clean|seed100|T20|lr0.05|z0.38|a0.1: round-20 dev=0.7619
+M0|clean|seed101|T20|lr0.05|z0.38|a0.1: round-20 dev=0.7626
+M0|clean|seed102|T20|lr0.05|z0.38|a0.1: round-20 dev=0.7865
+M0|A1|seed100|T20|lr0.05|z0.38|a0.1: round-20 dev=0.4659
+M0|A1|seed101|T20|lr0.05|z0.38|a0.1: round-20 dev=0.5497
+M0|A1|seed102|T20|lr0.05|z0.38|a0.1: round-20 dev=0.5390
+M1|A1|seed100|T20|lr0.05|z0.38|a0.1: round-20 dev=0.4127
+M1|A1|seed101|T20|lr0.05|z0.38|a0.1: round-20 dev=0.5123
+M1|A1|seed102|T20|lr0.05|z0.38|a0.1: round-20 dev=0.5501
+{
+  "lr": {
+    "candidates": {
+      "0.01": {
+        "mean_final_dev": 0.5883333333333334,
+        "per_seed": [
+          0.5705,
+          0.5617,
+          0.6328
+        ],
+        "run_ids": [
+          "b860c83b90844564b7b77543b54efcc1",
+          "7d994da3fd2b4c99bbbc93242fca85f3",
+          "d7b6272cd181457e86d3e402ab022cd8"
+        ]
+      },
+      "0.05": {
+        "mean_final_dev": 0.7137666666666668,
+        "per_seed": [
+          0.7125,
+          0.696,
+          0.7328
+        ],
+        "run_ids": [
+          "3063c89692da4933b7cf2dbdabfc94f9",
+          "d13e7204590a4093b2cff76a57d9a336",
+          "024fba287ae0419e8d9155e47fc8a01b"
+        ]
+      }
+    },
+    "chosen": 0.05,
+    "rule": "higher mean round-20 dev acc; ties -> 0.01"
+  },
+  "z": {
+    "drop_at_z0.38_pp": -0.5333333333333301,
+    "chosen": 1.0,
+    "clean_run_ids": [
+      "3063c89692da4933b7cf2dbdabfc94f9",
+      "d13e7204590a4093b2cff76a57d9a336",
+      "024fba287ae0419e8d9155e47fc8a01b"
+    ],
+    "a2_run_ids": [
+      "d25e55149484487689901f8a8c9c391d",
+      "fd680e2ae05345119d8556fb6823e97b",
+      "1cb2ba7062214e86b2d1c4d7cdecf1ba"
+    ],
+    "rule": "drop < 2 pp at z=0.38 -> z=1",
+    "drop_at_z1_pp": 0.3666666666666707
+  },
+  "A1_effect": {
+    "M0": {
+      "clean": 0.7703333333333333,
+      "A1": 0.5182000000000001,
+      "drop_pp": 25.21333333333332
+    },
+    "M1": {
+      "clean": 0.7137666666666668,
+      "A1": 0.4917,
+      "drop_pp": 22.206666666666674
+    }
+  }
+}

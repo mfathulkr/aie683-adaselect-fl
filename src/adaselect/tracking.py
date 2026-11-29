@@ -33,32 +33,49 @@ def load_done(path: Path) -> dict[str, dict]:
     return done
 
 
+def _log_with_retry(experiment: str, name: str, cfg: RunConfig, res: RunResult, tries: int = 20) -> str:
+    import random
+    import time
+
+    from mlflow.entities import Metric, Param
+    from mlflow.tracking import MlflowClient
+
+    last = None
+    for attempt in range(tries):
+        try:
+            client = MlflowClient(TRACKING_URI)
+            exp = client.get_experiment_by_name(experiment)
+            exp_id = exp.experiment_id if exp else client.create_experiment(experiment)
+            run = client.create_run(exp_id, run_name=name)
+            rid = run.info.run_id
+            ts = int(time.time() * 1000)
+            metrics = [Metric("dev_acc", a, ts, r) for r, a in enumerate(res.dev_acc, start=1)]
+            metrics += [Metric("test_acc", a, ts, r) for r, a in enumerate(res.test_acc, start=1)]
+            scalars = {"final5_dev": res.final5_dev, "rare5_holdout_acc": res.rare5_holdout_acc,
+                       "seconds": res.seconds, "partition_attempts": res.partition_attempts}
+            if res.final5_test is not None:
+                scalars["final5_test"] = res.final5_test
+            if res.attackers_selected:
+                scalars["frac_rounds_ge3_attackers"] = res.frac_rounds_ge3_attackers
+            metrics += [Metric(k, float(v), ts, 0) for k, v in scalars.items()]
+            params = [Param(k, str(v)) for k, v in cfg.as_params().items()]
+            client.log_batch(rid, metrics=metrics, params=params)
+            client.log_dict(rid, asdict(res), "result.json")
+            client.set_terminated(rid)
+            return rid
+        except Exception as e:  # sqlite "database is locked" and similar transient errors
+            last = e
+            time.sleep(1 + random.random() * 3)
+    raise RuntimeError(f"MLflow logging failed after {tries} tries") from last
+
+
 def run_tracked(sim: Simulator, cfg: RunConfig, experiment: str, out_path: Path,
                 update_dir: Path | None = None) -> dict:
-    mlflow.set_tracking_uri(TRACKING_URI)
-    mlflow.set_experiment(experiment)
     name = f"{cfg.method}-{cfg.attack}-s{cfg.seed}"
-    with mlflow.start_run(run_name=name) as run:
-        mlflow.log_params(cfg.as_params())
-        steps: list[tuple[int, float]] = []
-        res: RunResult = sim.run(cfg, on_round=lambda r, a, _t: steps.append((r, a)),
-                                 update_dir=update_dir)
-        for r, a in steps:
-            mlflow.log_metric("dev_acc", a, step=r)
-        for r, a in enumerate(res.test_acc, start=1):
-            mlflow.log_metric("test_acc", a, step=r)
-        mlflow.log_metrics({
-            "final5_dev": res.final5_dev,
-            "rare5_holdout_acc": res.rare5_holdout_acc,
-            "seconds": res.seconds,
-            "partition_attempts": res.partition_attempts,
-        })
-        if res.final5_test is not None:
-            mlflow.log_metric("final5_test", res.final5_test)
-        if res.attackers_selected:
-            mlflow.log_metric("frac_rounds_ge3_attackers", res.frac_rounds_ge3_attackers)
-        mlflow.log_dict(asdict(res), "result.json")
-        run_id = run.info.run_id
+    # simulate first, then log everything in a few batched writes (safe with
+    # several worker processes sharing the SQLite store)
+    res: RunResult = sim.run(cfg, update_dir=update_dir)
+    run_id = _log_with_retry(experiment, name, cfg, res)
     row = {"key": config_key(cfg), "run_id": run_id, "experiment": experiment, **asdict(res)}
     out_path.parent.mkdir(parents=True, exist_ok=True)
     with open(out_path, "a", encoding="utf-8") as f:
